@@ -1,100 +1,157 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Green Door Coffee · 通用沖煮指南</title>
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咖啡豆色度分析儀（學習版）</title>
+<style>
+  body { font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; background:#111; color:#eee; }
+  h2 { font-size: 18px; }
+  video, canvas { width: 100%; border-radius: 8px; background:#000; }
+  #preview { display:block; }
+  #snap { display:none; }
+  button { width:100%; padding:14px; margin:8px 0; font-size:16px; border:none; border-radius:8px; background:#3a7; color:#fff; }
+  button:disabled { background:#555; }
+  .step { background:#222; padding:12px; border-radius:8px; margin:12px 0; }
+  .val { font-family: monospace; font-size: 14px; }
+  .hint { font-size:12px; color:#aaa; }
+  #result { font-size:18px; font-weight:bold; color:#3a7; }
+</style>
 </head>
 <body>
 
-<div class="gdc-universal-app">
+<h2>☕ 咖啡豆色度分析儀（學習版）</h2>
 
-  <div class="container">
-
-    <!-- HERO -->
-    <header class="hero">
-      <p class="eyebrow">Green Door Coffee</p>
-      <h1>通用沖煮指南 · Universal Brew Guide</h1>
-      <p class="hero-text">
-        唔肯定你嘅咖啡豆適合點沖？揀三個簡單選項，我哋幫你制定沖煮方案。<br>
-        Not sure how to brew your coffee? Pick three options and get a custom recipe.
-      </p>
-    </header>
-
-    <!-- FORM（3 個 select） -->
-    <section class="card">
-
-      <!-- 烘焙度 -->
-      <div class="field">
-        <label>烘焙度 · Roast Level</label>
-        <select id="roastSelect">
-          <option value="light">淺焙 · Light Roast</option>
-          <option value="medium" selected>中焙 · Medium Roast</option>
-          <option value="dark">深焙 · Dark Roast</option>
-        </select>
-        <p class="field-hint">
-          💡 淺焙保留花果香，需較高水溫；深焙醇厚，適合低溫慢萃。
-        </p>
-      </div>
-
-      <!-- 風味調性 -->
-      <div class="field">
-        <label>風味調性 · Flavor Profile</label>
-        <select id="flavorSelect">
-          <option value="floral">花香果酸 · Floral / Fruity</option>
-          <option value="balanced" selected>平衡甜感 · Balanced Sweetness</option>
-          <option value="rich">醇厚濃郁 · Rich / Chocolatey</option>
-        </select>
-        <p class="field-hint">
-          💡 花香果酸突出明亮酸質；平衡甜感最百搭；醇厚濃郁適合配牛奶或重口感。
-        </p>
-      </div>
-
-      <!-- 沖煮哲學 -->
-      <div class="field">
-        <label>沖煮哲學 · Brewing Philosophy</label>
-          <select id="philosophySelect">
-            <option value="clean">乾淨透徹 · Clean & Tea-like</option>
-            <option value="balanced" selected>平衡圓潤 · Balanced & Round</option>
-            <option value="heavy">濃郁厚重 · Heavy & Syrupy</option>
-            <option value="clarity-sweet">清澈甜感 · Clean & Sweet (Bypass)</option>
-          </select>
-        <p class="field-hint">
-          💡 乾淨透徹風味線條清晰；平衡圓潤甜感與醇厚度兼顧；濃郁厚重口感飽滿。
-        </p>
-      </div>
-
-    </section>
-
-    <!-- RESULT -->
-    <section class="result-card">
-      <div id="resultPlaceholder" class="placeholder">
-        選擇上面嘅選項，就會自動生成沖煮建議。<br>
-        Select options above to generate a brewing recipe.
-      </div>
-      <div id="result" aria-live="polite"></div>
-    </section>
-
-    <!-- CTA 底部（通用版專用） -->
-    <div class="cta-banner" style="margin-top: 16px; background: #e0e8dc;">
-      <div class="cta-content">
-        <span class="cta-icon">⚖️</span>
-        <div class="cta-text">
-          <strong>需要更精準計算粉水比？</strong><br>
-          試用我哋嘅 Drip Coffee Calculator — 按水量或粉量即時換算。
-        </div>
-        <a href="https://greendoorcoffee.com/drip-coffee-calculator/" class="cta-button" target="_blank" rel="noopener noreferrer">
-          前往計算機 →
-        </a>
-      </div>
-    </div>
-
-  </div>
-
+<div class="step">
+  <b>步驟 1：影白紙做白平衡</b>
+  <p class="hint">將白紙（或灰卡）放喺拍攝位置，確保同一光源、同一距離，然後撳「影白紙」。</p>
+  <button id="btnWhite">📄 影白紙（白平衡校正）</button>
+  <div class="val" id="whiteInfo">未校正</div>
 </div>
 
-<script src="js/universal.js"></script>
+<div class="step">
+  <b>步驟 2：影咖啡豆</b>
+  <p class="hint">將咖啡豆放喺同一位置，撳「影咖啡豆」。</p>
+  <button id="btnBean" disabled>🫘 影咖啡豆</button>
+  <div class="val" id="beanInfo">—</div>
+</div>
 
+<div class="step">
+  <b>結果</b>
+  <div id="result">—</div>
+  <div class="hint">L* 值越低 = 烘焙越深。你需要自己建立 L* → 烘焙度對照表。</div>
+</div>
+
+<video id="preview" autoplay playsinline muted></video>
+<canvas id="snap"></canvas>
+
+<script>
+const video = document.getElementById('preview');
+const canvas = document.getElementById('snap');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+const btnWhite = document.getElementById('btnWhite');
+const btnBean  = document.getElementById('btnBean');
+const whiteInfo = document.getElementById('whiteInfo');
+const beanInfo  = document.getElementById('beanInfo');
+const resultEl  = document.getElementById('result');
+
+let whiteBalance = null; // {kr, kg, kb}
+let stream = null;
+
+// 1. 啟動鏡頭
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    video.srcObject = stream;
+  } catch (e) {
+    alert('無法開啟鏡頭：' + e.message + '\n請確認使用 HTTPS 或 localhost，並允許鏡頭權限。');
+  }
+}
+
+// 2. 擷取目前畫面，計中央區域平均 RGB
+function captureAverageRGB() {
+  const w = video.videoWidth, h = video.videoHeight;
+  canvas.width = w; canvas.height = h;
+  ctx.drawImage(video, 0, 0, w, h);
+
+  // 取中央 40% 區域，避免邊緣雜物
+  const cw = Math.floor(w * 0.4), ch = Math.floor(h * 0.4);
+  const cx = Math.floor((w - cw) / 2), cy = Math.floor((h - ch) / 2);
+  const data = ctx.getImageData(cx, cy, cw, ch).data;
+
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i]; g += data[i+1]; b += data[i+2]; n++;
+  }
+  return { r: r/n, g: g/n, b: b/n };
+}
+
+// 3. 影白紙：計校正係數
+btnWhite.addEventListener('click', () => {
+  const avg = captureAverageRGB();
+  if (avg.r > 250 && avg.g > 250 && avg.b > 250) {
+    alert('白紙過曝（全部接近 255），校正會失效。請調暗光源或降低曝光。');
+    return;
+  }
+  whiteBalance = {
+    kr: 255 / avg.r,
+    kg: 255 / avg.g,
+    kb: 255 / avg.b
+  };
+  whiteInfo.textContent =
+    `白紙 RGB=(${avg.r.toFixed(0)}, ${avg.g.toFixed(0)}, ${avg.b.toFixed(0)}) ` +
+    `→ 係數 k=(${whiteBalance.kr.toFixed(2)}, ${whiteBalance.kg.toFixed(2)}, ${whiteBalance.kb.toFixed(2)})`;
+  btnBean.disabled = false;
+});
+
+// 4. 影咖啡豆：套用白平衡，計校正後 RGB 同 Lab L*
+btnBean.addEventListener('click', () => {
+  if (!whiteBalance) { alert('請先影白紙做白平衡。'); return; }
+  const avg = captureAverageRGB();
+
+  // 套用白平衡
+  let r = Math.min(255, avg.r * whiteBalance.kr);
+  let g = Math.min(255, avg.g * whiteBalance.kg);
+  let b = Math.min(255, avg.b * whiteBalance.kb);
+
+  beanInfo.textContent =
+    `原始 RGB=(${avg.r.toFixed(0)}, ${avg.g.toFixed(0)}, ${avg.b.toFixed(0)})  ` +
+    `校正後 RGB=(${r.toFixed(0)}, ${g.toFixed(0)}, ${b.toFixed(0)})`;
+
+  // 轉 Lab 的 L*（sRGB → XYZ → Lab，D65 白點）
+  const L = rgbToLstar(r, g, b);
+  resultEl.textContent = `L* = ${L.toFixed(1)}`;
+
+  // 粗略烘焙度提示（僅供參考，非標準）
+  let note = '';
+  if (L > 70) note = '偏淺焙';
+  else if (L > 50) note = '中焙';
+  else note = '偏深焙';
+  beanInfo.textContent += `  → 粗略：${note}`;
+});
+
+// sRGB → Lab L*
+function rgbToLstar(r, g, b) {
+  const srgb = [r, g, b].map(v => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  // sRGB → XYZ (D65)
+  const X = srgb[0]*0.4124 + srgb[1]*0.3576 + srgb[2]*0.1805;
+  const Y = srgb[0]*0.2126 + srgb[1]*0.7152 + srgb[2]*0.0722;
+  const Z = srgb[0]*0.0193 + srgb[1]*0.1192 + srgb[2]*0.9505;
+  // D65 白點
+  const Xn = 0.95047, Yn = 1.0, Zn = 1.08883;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787*t + 16/116);
+  const fy = f(Y / Yn);
+  return 116 * fy - 16;
+}
+
+startCamera();
+</script>
 </body>
 </html>
